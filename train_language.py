@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from models.language import GroundedLanguage, Move, Signal
+from models.spiking_language import SpikingLanguage
 
 
 @dataclass
@@ -22,7 +23,7 @@ class World:
         return True
 
 
-def demonstrate(model: GroundedLanguage, world: World, sentence: str, move: Move) -> None:
+def demonstrate(model: GroundedLanguage | SpikingLanguage, world: World, sentence: str, move: Move) -> None:
     """Pair words with attention signals while a teacher performs a move."""
     words = sentence.split()
     signals = [
@@ -53,8 +54,11 @@ TRAINING_MOVES = (
 )
 
 
-def train_initial_language() -> tuple[GroundedLanguage, World]:
-    model = GroundedLanguage()
+def train_initial_language(
+    model: GroundedLanguage | SpikingLanguage | None = None,
+) -> tuple[GroundedLanguage | SpikingLanguage, World]:
+    if model is None:
+        model = GroundedLanguage()
     world = World({"mug": "shelf", "bowl": "table"})
     for sentence, move in TRAINING_MOVES:
         demonstrate(model, world, sentence, move)

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from models.language import GroundedLanguage, Move
+from models.spiking_language import SpikingLanguage
 from train_language import (
     TRAINING_MOVES,
     World,
@@ -83,9 +84,13 @@ def load_cases(path: Path) -> list[Case]:
     return cases
 
 
-def evaluate(cases: list[Case]) -> None:
-    frozen, _ = train_initial_language()
-    online_models: dict[str, GroundedLanguage] = {}
+def evaluate(
+    cases: list[Case],
+    initial_model: GroundedLanguage | SpikingLanguage | None = None,
+    interval_ms: int = 60,
+) -> None:
+    frozen, _ = train_initial_language(initial_model)
+    online_models: dict[str, GroundedLanguage | SpikingLanguage] = {}
     taught_items: set[str] = set()
     results: dict[str, Counter[str]] = {}
     for case in cases:
@@ -100,7 +105,7 @@ def evaluate(cases: list[Case]) -> None:
             model = frozen
             group = case.group
 
-        action = model.interpret(command_events(case.instruction))
+        action = model.interpret(command_events(case.instruction, interval_ms))
         world = World(case.scene.copy())
         if action is None:
             outcome = "abstained"
@@ -127,12 +132,23 @@ def evaluate(cases: list[Case]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path, help="JSONL file of evaluation instructions")
+    parser.add_argument("--model", choices=("symbolic", "spiking", "both"), default="symbolic")
+    parser.add_argument("--word-interval-ms", type=int, default=60)
     args = parser.parse_args()
+    minimum_interval = 1 if args.model == "symbolic" else SpikingLanguage.BURST_OFFSETS_MS[-1] + 1
+    if args.word_interval_ms < minimum_interval:
+        parser.error(f"word interval must be at least {minimum_interval} ms")
     try:
         cases = load_cases(args.dataset)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    evaluate(cases)
+    if args.model in ("symbolic", "both"):
+        if args.model == "both":
+            print("Symbolic baseline")
+        evaluate(cases, interval_ms=args.word_interval_ms)
+    if args.model in ("spiking", "both"):
+        print("\nBurst-driven model")
+        evaluate(cases, SpikingLanguage(), args.word_interval_ms)
 
 
 if __name__ == "__main__":

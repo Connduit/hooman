@@ -66,3 +66,33 @@ world state. Invalid or incorrect actions count as wrong, and refusals
 count as abstentions. All three outcomes count toward the accuracy
 denominator. This evaluator covers movement instructions in the simulated
 world. Website passage comprehension would need a different task and labels.
+
+## Compare burst-driven processing with the baseline
+
+Run both models using the same demonstrations and evaluation cases:
+
+```sh
+python3 -B evaluate_language.py examples/language-eval.jsonl --model both
+python3 -B evaluate_language.py examples/language-eval.jsonl --model both --word-interval-ms 150
+```
+
+[The burst-driven model](../models/spiking_language.py) encodes each token
+as three spikes spaced 5 ms apart. Learned synapses deliver those spikes
+to candidate word-signal units. Their membrane values decay between spikes.
+At the end of the burst, the strongest unit emits a signal if it crosses
+threshold and leads the runner-up by a minimum margin.
+
+During teaching, the aligned signal reinforces the active word synapse.
+The update is bounded and scaled by an eligibility trace calculated from
+the recent presynaptic spikes. Demonstrations also supply the transitions
+between roles. The most recently activated role feeds back as the context
+for the next transition. Role bindings expire as their activity decays.
+The destination role triggers a readout only when the object, source,
+and destination bindings are still active.
+
+This is a hybrid experiment. Word-signal units use leaky integration,
+and role recurrence uses explicit transitions and timestamps. Token
+boundaries and teaching alignment are supplied. The role layer is a
+step toward a recurrent spiking circuit implemented with interacting
+neurons. It currently inherits the wording and syntax limitations of
+its demonstrations.
