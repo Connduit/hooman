@@ -14,6 +14,7 @@ adapts, and uses resources.
 - [Predicting Python program state](docs/program-state.md)
 - [Feedback-guided search](docs/feedback-search.md)
 - [Python expression benchmark](docs/python-benchmark.md)
+- [Project comparison and visualization](docs/project-comparison.md)
 - [Research specification](docs/research-spec.md)
 - [Neuromorphic design direction](docs/neuromorphic-design.md)
 - [Research register](docs/research-register.md)

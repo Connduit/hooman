@@ -9,11 +9,16 @@ an unprivileged user with networking disabled, read-only source, and
 limits on memory, processes, CPU, writable storage, output, and step time.
 Use a dedicated disposable Docker host for untrusted submissions.
 
-Install Docker locally, start its daemon, and prepare the scoring image:
+## Quick start
+
+From the repository root, use Python 3.10 or later. Install Docker locally,
+start its daemon, and prepare the scoring image. Then run Hooman and open
+the generated HTML file in your browser. The report is self-contained.
 
 ```sh
 docker pull python:3.12-alpine
 python3 -B benchmark_projects.py larger-integer --budget 8 --report hooman.json
+python3 -B visualize_projects.py hooman.json --output comparison.html
 ```
 
 The expense tracker tests persistence, empty state, exact decimal totals,
@@ -47,6 +52,16 @@ the run. The scorer records the local Docker image ID for reproducibility.
 
 Print the prompt, submit it to the model, save its raw JSON response, and
 pass the file to the manual scorer. Use the actual model identifier.
+Save only the JSON object, without Markdown fences. A larger-integer
+submission has this shape:
+
+```json
+{"main.py":"print(max(int(input()), int(input())))"}
+```
+
+To compare directly with the quick-start run, use `larger-integer` for both
+commands below. The example uses `expense-tracker` to show a multi-step
+project run.
 
 ```sh
 python3 -B benchmark_projects.py expense-tracker --prompt
@@ -69,9 +84,19 @@ selector is CPU-only. The runner does not measure host RAM or energy.
 python3 -B visualize_projects.py hooman.json local.json hosted.json --output comparison.html
 ```
 
-Open the generated file to inspect hidden requirement coverage, generation
-time, and available VRAM measurements. The Hooman report includes a
+Pass one or more JSON reports. Only list files you have generated.
+Match the project, scoring image, and budget when comparing runs. Manual
+runs have a one-submission budget. An `unsupported` status means the
+backend did not attempt the project.
+
+Open the generated file to inspect hidden requirement coverage, attempt
+counts, generation time, and available VRAM measurements. The Hooman report includes a
 cue-to-candidate graph. An edge indicates that a candidate uses the cue.
-Its width and color show the shared cue weight's magnitude and sign.
+Each line fades from gray toward green for positive weights or red for
+negative weights. Intensity and thickness scale to the strongest weight
+in that graph. Zero-weight lines stay gray. Hover over a line to see the
+exact signed cue weight. Use those numbers to compare weights across
+graphs, since each graph has its own color and thickness scale.
+
 This graph depicts the numerical selector's connections. Dense model
 reports show benchmark metrics because their internal weights are unavailable.
