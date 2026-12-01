@@ -3,9 +3,14 @@
 man vs. machine
 neuromorphic computing
 
-Hooman's long-term goal is to develop a neuromorphic AI. The project is in the
-requirements phase. The [project brief](docs/project-brief.md) proposes a working
-definition, development milestones, and candidate first tasks.
+Hooman investigates whether brain-inspired computational principles can improve
+AI capability, efficiency, and adaptation. The [research specification](docs/research-spec.md)
+sets the direction. The [research register](docs/research-register.md) tracks
+hypotheses and evidence, and the [benchmark design](docs/benchmark-design.md)
+describes how candidate mechanisms could be compared.
+
+The [project brief](docs/project-brief.md) records the initial spiking-model
+proposal.
 
 The [AI bottleneck notes](docs/ai-bottlenecks.md) identify problems that could
 shape the first research question.

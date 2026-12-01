@@ -1,11 +1,11 @@
 # Hooman project brief
 
-**Status** Requirements draft. The long-term goal is set. The first AI task,
-learning method, and deployment target are open.
+**Status** Initial spiking-model proposal. The [research specification](research-spec.md)
+sets the project direction. This brief describes one candidate line of experiments.
 
 ## Long-term goal
 
-Develop a neuromorphic AI. For planning, the proposed working definition is a
+Develop a neuromorphic AI. For this candidate, the working definition is a
 system that learns a task from examples and uses a spiking neural network to
 process input events over time and make predictions. The first milestone can run
 in simulation on a CPU. Online learning and deployment on neuromorphic hardware
