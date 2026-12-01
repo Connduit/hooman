@@ -1,0 +1,6 @@
+{"group":"unseen_combination","instruction":"move the mug from the table to the cabinet","scene":{"mug":"table"},"expected":{"item":"mug","source":"table","destination":"cabinet"}}
+{"group":"unseen_combination","instruction":"move the bowl from the cabinet to the shelf","scene":{"bowl":"cabinet"},"expected":{"item":"bowl","source":"cabinet","destination":"shelf"}}
+{"group":"unseen_phrasing","instruction":"Could you take the mug off the shelf and put it in the cabinet?","scene":{"mug":"shelf"},"expected":{"item":"mug","source":"shelf","destination":"cabinet"}}
+{"group":"unseen_phrasing","instruction":"From the table, bring the bowl over to the shelf.","scene":{"bowl":"table"},"expected":{"item":"bowl","source":"table","destination":"shelf"}}
+{"group":"new_word","instruction":"move the plate from the shelf to the table","scene":{"plate":"shelf"},"expected":{"item":"plate","source":"shelf","destination":"table"},"feedback":true}
+{"group":"new_word","instruction":"move the plate from the table to the cabinet","scene":{"plate":"table"},"expected":{"item":"plate","source":"table","destination":"cabinet"}}

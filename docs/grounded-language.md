@@ -31,3 +31,38 @@ a symbolic stand-in for the proposed recurrent spiking circuit, and the
 grammar is fixed. It expects whitespace-separated tokens and a single
 movement command. Learning general syntax, grounding from unaligned
 observations, and saving this model's weights are future experiments.
+
+## Evaluate independently written instructions
+
+Run `python3 -B evaluate_language.py examples/language-eval.jsonl` for a
+smoke test. The bundled file is a small authored example. To measure
+performance on natural instructions, give independent writers a starting
+scene and target move, ask them how they would give the instruction, and
+save their original wording in a separate JSONL file. Use separate writers
+and scenes for development and final evaluation, and keep the final file
+out of training and tuning.
+
+Each line is one case:
+
+```json
+{"group":"unseen_phrasing","instruction":"Could you take the mug off the shelf and put it in the cabinet?","scene":{"mug":"shelf"},"expected":{"item":"mug","source":"shelf","destination":"cabinet"}}
+```
+
+Scenes use the current world's fixtures, `shelf`, `table`, and `cabinet`.
+Use `unseen_combination` for familiar words and grammar in a new combination,
+and `unseen_phrasing` for natural instructions using different wording. These
+groups use the same frozen model. Put new object words in `new_word`. Each
+object starts with its own copy of the frozen model. Set `"feedback":true`
+on a teacher-approved case using the nine-word training template, “move
+the ITEM from the SOURCE to the DESTINATION”. The evaluator scores that
+prediction before teaching it. Later rows for the same object should use
+different commands to test transfer after feedback.
+
+The evaluator rejects duplicate instructions and exact training-text repeats,
+ignoring case and whitespace. The dataset author supplies group labels and
+is responsible for verifying novelty and annotations. Each row starts from
+a fresh scene. A correct prediction must produce the expected action and
+world state. Invalid or incorrect actions count as wrong, and refusals
+count as abstentions. All three outcomes count toward the accuracy
+denominator. This evaluator covers movement instructions in the simulated
+world. Website passage comprehension would need a different task and labels.

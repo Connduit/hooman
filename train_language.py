@@ -47,11 +47,22 @@ def command_events(sentence: str, interval_ms: int = 60) -> Iterator[tuple[int, 
     return ((index * interval_ms, word) for index, word in enumerate(sentence.split()))
 
 
-def main() -> None:
+TRAINING_MOVES = (
+    ("move the mug from the shelf to the table", Move("mug", "shelf", "table")),
+    ("move the bowl from the table to the cabinet", Move("bowl", "table", "cabinet")),
+)
+
+
+def train_initial_language() -> tuple[GroundedLanguage, World]:
     model = GroundedLanguage()
     world = World({"mug": "shelf", "bowl": "table"})
-    demonstrate(model, world, "move the mug from the shelf to the table", Move("mug", "shelf", "table"))
-    demonstrate(model, world, "move the bowl from the table to the cabinet", Move("bowl", "table", "cabinet"))
+    for sentence, move in TRAINING_MOVES:
+        demonstrate(model, world, sentence, move)
+    return model, world
+
+
+def main() -> None:
+    model, world = train_initial_language()
 
     cases = (
         ("move the mug from the table to the cabinet", Move("mug", "table", "cabinet")),
