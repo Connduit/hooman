@@ -1,7 +1,10 @@
 """Trainable event detector with leaky per-channel state."""
 
+import json
 import math
-from collections.abc import Iterable, Iterator
+import tempfile
+from collections.abc import Callable, Iterable, Iterator
+from pathlib import Path
 
 from event_order import Event
 
@@ -37,6 +40,13 @@ class TemporalDetector:
             yield event, features
             last_seen[event.channel] = event.time_ms
 
+    def _score(self, channel: str, features: list[float]) -> float:
+        return sum(weight * feature for weight, feature in zip(self.weights[channel], features))
+
+    @staticmethod
+    def _error(score: float, target: bool) -> float:
+        return 0.5 * (1.0 + math.tanh(score / 2.0)) - target
+
     def fit(self, streams: Iterable[tuple[list[Event], set[int]]], epochs: int = 400) -> None:
         samples = [
             (event.channel, features, event.time_ms in targets)
@@ -54,12 +64,7 @@ class TemporalDetector:
                 channel: [0.0] * len(weights) for channel, weights in self.weights.items()
             }
             for channel, features, target in samples:
-                score = sum(
-                    weight * feature
-                    for weight, feature in zip(self.weights[channel], features)
-                )
-                probability = 0.5 * (1.0 + math.tanh(score / 2.0))
-                error = probability - target
+                error = self._error(self._score(channel, features), target)
                 for index, feature in enumerate(features):
                     gradients[channel][index] += error * feature
             for channel, weights in self.weights.items():
@@ -70,10 +75,69 @@ class TemporalDetector:
     def predict(self, events: Iterable[Event]) -> list[int]:
         spikes = []
         for event, features in self.features(events):
-            score = sum(
-                weight * feature
-                for weight, feature in zip(self.weights[event.channel], features)
-            )
-            if score >= 0:
+            if self._score(event.channel, features) >= 0:
                 spikes.append(event.time_ms)
         return spikes
+
+
+    def adapt(
+        self,
+        events: Iterable[Event],
+        feedback: Callable[[Event], bool | None],
+        learning_rate: float = 0.5,
+    ) -> Iterator[tuple[Event, bool]]:
+        """Yield each prediction, then apply feedback when iteration resumes."""
+        if not math.isfinite(learning_rate) or learning_rate <= 0:
+            raise ValueError("learning_rate must be finite and positive")
+        for event, features in self.features(events):
+            score = self._score(event.channel, features)
+            yield event, score >= 0
+            target = feedback(event)
+            if target is not None:
+                error = self._error(score, target)
+                weights = self.weights[event.channel]
+                for index, feature in enumerate(features):
+                    weights[index] -= learning_rate * error * feature
+
+    def save(self, path: Path) -> None:
+        """Atomically replace a checkpoint with the current learned parameters."""
+        checkpoint = {
+            "version": 1,
+            "channels": self.channels,
+            "tau_ms": self.tau_ms,
+            "weights": self.weights,
+        }
+        with tempfile.NamedTemporaryFile(
+            dir=path.parent, mode="w", encoding="utf-8", delete=False
+        ) as file:
+            temporary = Path(file.name)
+            try:
+                json.dump(checkpoint, file, allow_nan=False)
+                file.close()
+                temporary.replace(path)
+            finally:
+                temporary.unlink(missing_ok=True)
+
+    @classmethod
+    def load(cls, path: Path) -> "TemporalDetector":
+        """Restore learned parameters. Each new stream starts with empty traces."""
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("version") != 1:
+            raise ValueError("unsupported checkpoint version")
+        channels = data.get("channels")
+        tau_ms = data.get("tau_ms")
+        weights = data.get("weights")
+        if not isinstance(channels, list) or not all(isinstance(c, str) for c in channels):
+            raise ValueError("invalid checkpoint channels")
+        if type(tau_ms) not in (int, float):
+            raise ValueError("invalid checkpoint time constant")
+        detector = cls(tuple(channels), tau_ms)
+        if not isinstance(weights, dict) or weights.keys() != detector.weights.keys():
+            raise ValueError("invalid checkpoint weight channels")
+        for row in weights.values():
+            if not isinstance(row, list) or len(row) != len(channels) + 1:
+                raise ValueError("invalid checkpoint weight dimensions")
+            if not all(type(value) in (int, float) and math.isfinite(value) for value in row):
+                raise ValueError("invalid checkpoint weight")
+        detector.weights = weights
+        return detector

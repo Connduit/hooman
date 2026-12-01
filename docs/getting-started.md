@@ -26,3 +26,11 @@ Run `python3 -B train_temporal.py` to train on one synthetic event stream
 and evaluate on another. The script prints detected targets and false alarms.
 See [how the temporal detector works](temporal-model.md) for its inputs,
 training procedure, and evaluation limits.
+
+## Compare online learning with frozen weights
+
+Run `python3 -B train_online.py` to see how a detector adapts when target
+events arrive farther apart than in its training data. Add
+`--checkpoint /tmp/hooman-online.json` to save the adapted weights.
+See the [online learning walkthrough](temporal-model.md#online-learning)
+for details.

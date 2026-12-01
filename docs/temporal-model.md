@@ -54,3 +54,24 @@ in advance, then compares fixed and learned readouts. The temporal detector
 tracks every channel across a stream and fits a readout for each incoming
 channel. Changing the training labels can teach it to detect a different
 pair, such as C followed by A, using the same model code.
+
+## Online learning
+
+[train_online.py](../train_online.py) starts both detectors with a copy of
+the same offline-trained weights. The frozen detector keeps those weights
+fixed while its short-term traces continue to change. The online detector
+makes each prediction before receiving that event's label. It then uses
+the label to take one gradient step on the current channel's readout.
+Feedback can return `None` to skip an update. The demo supplies immediate
+feedback from synthetic labels.
+
+The shifted stream uses longer gaps for both positive and negative pairs.
+The script reports predictions from early and late windows as they occurred,
+then measures retention on a fresh stream from the original distribution
+with both models' weights fixed. Results depend on the synthetic stream,
+feedback availability, and learning rate.
+
+With `--checkpoint`, the script saves the final adapted parameters. Restore
+them with `TemporalDetector.load(Path("checkpoint.json"))` to predict or
+continue learning on a new stream. Checkpoints store weights, channels, and
+the trace time constant. Recent-event traces start empty for each stream.

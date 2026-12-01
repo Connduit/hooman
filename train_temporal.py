@@ -6,7 +6,15 @@ from event_order import Event
 from models.temporal import TemporalDetector
 
 
-def make_stream(seed: int, pairs: int, source: str, destination: str):
+def make_stream(
+    seed: int,
+    pairs: int,
+    source: str,
+    destination: str,
+    *,
+    short_gaps: tuple[int, ...] = (5, 10, 15),
+    long_gaps: tuple[int, ...] = (40, 50, 60),
+) -> tuple[list[Event], set[int]]:
     random_source = random.Random(seed)
     events = []
     targets = set()
@@ -15,10 +23,10 @@ def make_stream(seed: int, pairs: int, source: str, destination: str):
         first, second = random_source.sample(("A", "B", "C"), 2)
         time_ms += random_source.randint(30, 100)
         events.append(Event(time_ms, first))
-        gap = random_source.choice((5, 10, 15, 40, 50, 60))
+        gap = random_source.choice(short_gaps + long_gaps)
         time_ms += gap
         events.append(Event(time_ms, second))
-        if (first, second) == (source, destination) and gap <= 20:
+        if (first, second) == (source, destination) and gap in short_gaps:
             targets.add(time_ms)
     return events, targets
 
