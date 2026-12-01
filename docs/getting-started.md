@@ -1,0 +1,28 @@
+# Getting started
+
+Run these examples from the repository root with Python 3.10 or later.
+They use only the standard library.
+
+## Observe a single spiking neuron
+
+Run `python3 -B hooman.py` to compare coincident and separated input spikes.
+Add `--csv /tmp/hooman-traces.csv` to export the voltage traces.
+
+## Run the first prototype
+
+Run `python3 -B event_order.py`. The prototype detects A followed by B
+within 20 ms. An A spike sets a trace that decays exponentially, and a B
+spike checks whether that trace is strong enough for the output to fire.
+
+The script compares a timestamp rule, a fixed spiking readout, and a readout
+whose weight and bias are fitted on synthetic examples. Training and
+evaluation use different random seeds and disjoint onset ranges. Both use
+the same gap ranges. Each trial starts with fresh state and has one event
+per channel. This tests learned timing on isolated pairs. The temporal detector below carries state across events in a stream.
+
+## Train a temporal model
+
+Run `python3 -B train_temporal.py` to train on one synthetic event stream
+and evaluate on another. The script prints detected targets and false alarms.
+See [how the temporal detector works](temporal-model.md) for its inputs,
+training procedure, and evaluation limits.
