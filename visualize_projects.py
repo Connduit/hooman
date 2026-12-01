@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 
-def graph_view(graph: dict, graph_index: int = 0) -> str:
+def graph_view(graph: dict) -> str:
     weights = graph["weights"]
     candidates = graph["candidates"]
     cues = sorted({cue for candidate in candidates for cue in candidate["cues"]})
@@ -14,34 +14,16 @@ def graph_view(graph: dict, graph_index: int = 0) -> str:
     positions = {cue: 45 + 55 * index for index, cue in enumerate(cues)}
     parts = [f'<svg viewBox="0 0 820 {height}" role="img" aria-label="Cue-to-candidate connections">']
     scale = max((abs(weights.get(cue, 0)) for cue in cues), default=0) or 1
-    gradients = {}
-    parts.append("<defs>")
-    for index, cue in enumerate(cues):
-        weight = weights.get(cue, 0)
-        magnitude = abs(weight) / scale
-        gradient = f"cue-{graph_index}-{index}"
-        gradients[cue] = gradient, magnitude
-        neutral = (146, 146, 148)
-        signed = (23, 112, 87) if weight > 0 else (180, 68, 55)
-        channels = [round(start + magnitude * (end - start)) for start, end in zip(neutral, signed)]
-        color = "#{:02x}{:02x}{:02x}".format(*channels)
-        parts.append(
-            f'<linearGradient id="{gradient}" gradientUnits="userSpaceOnUse" '
-            'x1="185" y1="0" x2="450" y2="0">'
-            '<stop offset="0%" stop-color="#929294"/>'
-            f'<stop offset="100%" stop-color="{color}"/></linearGradient>'
-        )
-    parts.append("</defs>")
     for index, candidate in enumerate(candidates):
         y = 45 + 55 * index
         for cue in candidate["cues"]:
             weight = weights.get(cue, 0)
-            gradient, magnitude = gradients[cue]
-            width = 1 + magnitude * 5
+            color = "#177057" if weight > 0 else "#b44437" if weight < 0 else "#929294"
+            opacity = 0.12 + 0.88 * abs(weight) / scale
             parts.append(
                 f'<line x1="185" y1="{positions[cue]}" x2="450" y2="{y}" '
-                f'stroke="url(#{gradient})" stroke-width="{width}"><title>{escape(cue)} '
-                f'{weight:+.3f}</title></line>'
+                f'stroke="{color}" stroke-width="2" stroke-opacity="{opacity:.3f}">'
+                f'<title>{escape(cue)} {weight:+.3f}</title></line>'
             )
     for cue, y in positions.items():
         parts.append(f'<text x="8" y="{y + 4}">{escape(cue)} ({weights.get(cue, 0):+.3f})</text>')
@@ -55,7 +37,7 @@ def graph_view(graph: dict, graph_index: int = 0) -> str:
 
 def render(reports: list[dict]) -> str:
     sections = []
-    for index, report in enumerate(reports):
+    for report in reports:
         passed = sum(report["hidden"].values())
         total = report["hidden_total"]
         width = 100 * passed / total if total else 0
@@ -87,10 +69,10 @@ def render(reports: list[dict]) -> str:
             f'<p>{attempt_label} · Generation {generation_label} · VRAM {escape(memory_label)}</p>'
             f'<ul>{requirements}</ul>'
             + (
-                "<h3>Final cue weights</h3><p>Lines fade from gray toward green for positive weights "
-                "or red for negative weights. Color intensity and thickness are scaled to the strongest "
-                "weight in this graph. Zero stays gray.</p>"
-                + graph_view(report["graph"], index) if report.get("graph") else ""
+                "<h3>Final cue weights</h3><p>Green is positive, red is negative, and gray is zero. "
+                "Each line has uniform opacity: the strongest weight is fully opaque, and weaker "
+                "connections are more transparent.</p>"
+                + graph_view(report["graph"]) if report.get("graph") else ""
             )
             + "</section>"
         )

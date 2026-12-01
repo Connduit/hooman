@@ -92,11 +92,12 @@ backend did not attempt the project.
 Open the generated file to inspect hidden requirement coverage, attempt
 counts, generation time, and available VRAM measurements. The Hooman report includes a
 cue-to-candidate graph. An edge indicates that a candidate uses the cue.
-Each line fades from gray toward green for positive weights or red for
-negative weights. Intensity and thickness scale to the strongest weight
-in that graph. Zero-weight lines stay gray. Hover over a line to see the
-exact signed cue weight. Use those numbers to compare weights across
-graphs, since each graph has its own color and thickness scale.
+Green indicates positive weights, red indicates negative weights, and gray
+indicates zero. Each line has one alpha value across its length. Opacity
+scales linearly from 12% at zero to 100% at the largest absolute weight in
+the graph. The minimum keeps zero-weight connections visible. Hover over
+a line to see its exact signed cue weight, which can be compared across
+graphs.
 
 This graph depicts the numerical selector's connections. Dense model
 reports show benchmark metrics because their internal weights are unavailable.
