@@ -96,3 +96,18 @@ boundaries and teaching alignment are supplied. The role layer is a
 step toward a recurrent spiking circuit implemented with interacting
 neurons. It currently inherits the wording and syntax limitations of
 its demonstrations.
+
+### Longer sequences
+
+Run `python3 -B train_spiking_sequence.py` to decode a 29-word instruction
+that moves three different objects. Each word still produces three spikes.
+The model learns a continuation signal for “then” from an aligned example.
+After a complete clause, that signal records the move and starts a fresh set
+of role traces. The stream can therefore span several working-memory windows
+as long as each clause and the transitions between clauses stay within the
+timing limit. An unknown word, missing connector, expired trace, or incomplete
+clause causes abstention for the entire instruction.
+
+Use `interpret_sequence(events)` to receive an ordered list of moves. The
+original `interpret(events)` interface still accepts a single move. An
+ordered list can be executed in the simulated world after decoding succeeds.

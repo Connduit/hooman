@@ -38,7 +38,7 @@ class SpikingLanguage:
             if signal.kind == "location" and previous in ("from", "to"):
                 role = "source" if previous == "from" else "destination"
             learned[previous, signal.kind] = role
-            previous = role
+            previous = "start" if role == "continue" else role
         self.transitions.update(learned)
 
         for word, signal in zip(words, signals):
@@ -75,11 +75,27 @@ class SpikingLanguage:
     def _active(self, age_ms: int) -> bool:
         return math.exp(-age_ms / self.ROLE_TAU_MS) >= self.MIN_ROLE_ACTIVITY
 
+    def _read_move(self, bindings: dict[str, tuple[str, int]], time_ms: int) -> Move | None:
+        required = ("object", "source", "destination")
+        if not all(
+            name in bindings and self._active(time_ms - bindings[name][1])
+            for name in required
+        ):
+            return None
+        return Move(*(bindings[name][0] for name in required))
+
     def interpret(self, events: Iterable[tuple[int, str]]) -> Move | None:
+        """Decode one action for callers using the original command interface."""
+        moves = self.interpret_sequence(events)
+        return moves[0] if moves is not None and len(moves) == 1 else None
+
+    def interpret_sequence(self, events: Iterable[tuple[int, str]]) -> list[Move] | None:
+        """Decode all clauses, or abstain if any clause is invalid or incomplete."""
         role = "start"
         role_time_ms = None
         previous_end_ms = -1
         bindings: dict[str, tuple[str, int]] = {}
+        moves: list[Move] = []
 
         for start_ms, word in events:
             if start_ms <= previous_end_ms:
@@ -96,14 +112,25 @@ class SpikingLanguage:
             next_role = self.transitions.get((role, signal.kind))
             if next_role is None:
                 return None
-            role = next_role
-            role_time_ms = previous_end_ms
-            bindings[role] = (signal.value, role_time_ms)
 
-        required = ("object", "source", "destination")
-        if role != "destination" or not all(
-            name in bindings and self._active(previous_end_ms - bindings[name][1])
-            for name in required
-        ):
+            role_time_ms = previous_end_ms
+            if next_role == "continue":
+                if role != "destination":
+                    return None
+                move = self._read_move(bindings, previous_end_ms)
+                if move is None:
+                    return None
+                moves.append(move)
+                bindings.clear()
+                role = "start"
+            else:
+                role = next_role
+                bindings[role] = (signal.value, role_time_ms)
+
+        if role != "destination":
             return None
-        return Move(*(bindings[name][0] for name in required))
+        move = self._read_move(bindings, previous_end_ms)
+        if move is None:
+            return None
+        moves.append(move)
+        return moves

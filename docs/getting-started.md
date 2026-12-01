@@ -46,3 +46,15 @@ See the [associative memory walkthrough](associative-memory.md).
 Run `python3 -B train_language.py` to teach movement commands through
 demonstrations and test unfamiliar combinations in a simulated world.
 See the [grounded language experiment](grounded-language.md).
+
+## Predict the result of a Python snippet
+
+Run `python3 -B train_program_state.py` to fit arithmetic weights and
+test final variable predictions. See the
+[program state walkthrough](program-state.md).
+
+## Try feedback-guided completion and reasoning
+
+Run `python3 -B train_reasoning.py` to complete a Python expression and
+find a verified equality chain with the same candidate selector. See the
+[feedback-guided search walkthrough](feedback-search.md).
