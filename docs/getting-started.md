@@ -78,3 +78,8 @@ The prompts describe the tasks for the reader. The selector uses input and
 output feedback to choose among generated scripts. This benchmark runs
 repository-generated candidates with Python and compares exact stdout.
 It accepts no external program submissions.
+
+## Compare models on project briefs
+
+See the [project comparison guide](project-comparison.md) for Hooman,
+local model endpoints, manual ChatGPT submissions, and result graphs.
