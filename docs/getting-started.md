@@ -58,3 +58,23 @@ test final variable predictions. See the
 Run `python3 -B train_reasoning.py` to complete a Python expression and
 find a verified equality chain with the same candidate selector. See the
 [feedback-guided search walkthrough](feedback-search.md).
+
+## Generate complete Python scripts
+
+Run `python3 -B benchmark_programs.py --output-dir /tmp/hooman-programs`
+with a fresh output directory. Hooman searches a small grammar of input,
+assignment, comparison, and print blocks. It runs each candidate against
+visible examples and saves the first candidate that also passes all hidden
+tests. It writes `hello_world.py`, `greet_name.py`, and
+`larger_integer.py` as runnable files.
+
+```sh
+python3 /tmp/hooman-programs/hello_world.py
+printf 'Ada\n' | python3 /tmp/hooman-programs/greet_name.py
+printf '%s\n' -2 -12 | python3 /tmp/hooman-programs/larger_integer.py
+```
+
+The prompts describe the tasks for the reader. The selector uses input and
+output feedback to choose among generated scripts. This benchmark runs
+repository-generated candidates with Python and compares exact stdout.
+It accepts no external program submissions.
