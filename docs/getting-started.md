@@ -34,3 +34,15 @@ events arrive farther apart than in its training data. Add
 `--checkpoint /tmp/hooman-online.json` to save the adapted weights.
 See the [online learning walkthrough](temporal-model.md#online-learning)
 for details.
+
+## Learn and recall object locations
+
+Run `python3 -B train_associative.py` to see Hooman learn where a mug
+belongs in two rooms, recall with a delay, and update one association.
+See the [associative memory walkthrough](associative-memory.md).
+
+## Learn and execute movement commands
+
+Run `python3 -B train_language.py` to teach movement commands through
+demonstrations and test unfamiliar combinations in a simulated world.
+See the [grounded language experiment](grounded-language.md).

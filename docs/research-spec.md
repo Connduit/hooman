@@ -331,6 +331,11 @@ Quantum computing is currently outside the scope of the project.
 
 ## 5. Architectural Design Philosophy
 
+The [neuromorphic design direction](neuromorphic-design.md) records the
+current implementation priority. Hooman explores biologically grounded model
+mechanisms first and uses conventional approaches as experimental controls.
+The choice among specific neuromorphic architectures remains open.
+
 Hooman should remain architecture-independent during the initial research phase.
 
 Do not assume that Transformers, spiking neural networks, state-space models, neuromorphic hardware, or any other existing architecture represents the optimal solution.

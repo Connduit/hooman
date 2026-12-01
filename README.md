@@ -9,7 +9,10 @@ adapts, and uses resources.
 
 - [Getting started](docs/getting-started.md)
 - [Temporal model walkthrough](docs/temporal-model.md)
+- [Contextual associative memory](docs/associative-memory.md)
+- [Grounded language experiment](docs/grounded-language.md)
 - [Research specification](docs/research-spec.md)
+- [Neuromorphic design direction](docs/neuromorphic-design.md)
 - [Research register](docs/research-register.md)
 - [Benchmark design](docs/benchmark-design.md)
 - [Experiment roadmap](docs/experiment-roadmap.md)
