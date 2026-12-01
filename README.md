@@ -13,6 +13,7 @@ adapts, and uses resources.
 - [Grounded language experiment](docs/grounded-language.md)
 - [Predicting Python program state](docs/program-state.md)
 - [Feedback-guided search](docs/feedback-search.md)
+- [Python expression benchmark](docs/python-benchmark.md)
 - [Research specification](docs/research-spec.md)
 - [Neuromorphic design direction](docs/neuromorphic-design.md)
 - [Research register](docs/research-register.md)
