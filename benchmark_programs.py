@@ -7,6 +7,7 @@ import sys
 
 from benchmarks.python_programs import Example, TASKS, programs
 from models.competition import Competition
+from models.spiking_competition import SpikingCompetition
 
 
 def passes(source: str, examples: tuple[Example, ...]) -> bool:
@@ -31,6 +32,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True, help="where to write passing scripts")
     parser.add_argument("--budget", type=int, default=12, help="maximum candidates per task")
+    parser.add_argument("--selector", choices=("online", "fixed", "spiking"), default="online")
     args = parser.parse_args()
     if args.budget <= 0:
         parser.error("budget must be positive")
@@ -40,13 +42,27 @@ def main() -> None:
         if path.exists() or path.is_symlink():
             parser.error(f"output file already exists: {path}")
 
-    selector = Competition()
+    selector = SpikingCompetition() if args.selector == "spiking" else Competition()
     solved = 0
     for task in TASKS:
         print(f"\n{task.prompt}")
-        result = selector.search(
-            programs(), lambda source: passes(source, task.visible), budget=args.budget,
-        )
+        def verify(source: str) -> bool:
+            return passes(source, task.visible)
+
+        if isinstance(selector, SpikingCompetition):
+            result = selector.search(programs(), verify, budget=args.budget)
+            activity = selector.activity
+            print(
+                f"Spiking activity: {activity.cue_spikes} cue spikes, "
+                f"{activity.synaptic_deliveries} synaptic deliveries, "
+                f"{activity.candidate_spikes} candidate spikes, "
+                f"{activity.inhibitory_spikes} inhibitory spikes, "
+                f"{activity.simulated_ms} ms simulated"
+            )
+        else:
+            result = selector.search(
+                programs(), verify, budget=args.budget, learn=args.selector == "online",
+            )
         if result.choice is None:
             print(f"{task.name}: no visible pass after {result.attempts} attempts")
             continue

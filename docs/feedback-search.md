@@ -74,3 +74,32 @@ competition while all synaptic weights stay fixed**. Then enable plasticity
 and test that feedback changes later choices through eligible synapses.
 Candidate generation and the verifier can stay shared across models while
 we measure what the circuit contributes.
+
+## Run the fixed-weight spiking selector
+
+Run each selector against the same generated scripts and tests:
+
+```sh
+for selector in fixed online spiking; do
+  python3 -B benchmark_programs.py --selector "$selector" --output-dir "$(mktemp -d)"
+done
+```
+
+[SpikingCompetition](../models/spiking_competition.py) routes each cue
+through a fixed synapse to every candidate that uses it. It presents up
+to three spikes per cue at 0, 5, and 10 ms. Each candidate integrates
+incoming spikes with a 15 ms leak time constant and fires at a threshold
+of 0.6. The first firing candidate activates a shared inhibitory gate.
+The simulator resolves spikes on the same tick in candidate order.
+If the burst ends without a spike, it abstains. After a failed verifier
+check, the tried candidate is removed and the circuit starts the next
+race with fresh membrane state. The verifier does not change the weights.
+
+The benchmark prints cue spikes, synaptic deliveries, candidate and
+inhibitory spikes, and total simulated decision time. Simulated time is
+distinct from wall-clock runtime. On the three script tasks with the
+default budget, fixed-order and numerical online search each pass all
+three in 14 total attempts. Fixed-weight spiking competition passes all
+three in 16 attempts. This is a software circuit with a shared inhibitory
+gate and uniform default excitation. Feedback-driven plasticity is the
+next milestone.
