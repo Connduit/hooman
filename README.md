@@ -35,3 +35,19 @@ the same gap ranges. Each trial starts with fresh state and has one event
 per channel. This tests learned timing on isolated pairs. Continuous
 streams, scheduling comparisons, and hardware measurements are future
 experiments.
+
+## Train a temporal model
+
+Run `python3 -B train_temporal.py` to fit a model on a synthetic event stream
+and evaluate it on a stream generated with a different seed. The model uses
+leaky traces of recent channel activity. It learns which traces should
+trigger an output spike for each incoming channel. It maintains state
+across successive events within a stream.
+
+The experiment labels short A-to-B pairs. Training updates the readout
+weights and biases. The trace dynamics and time constant are fixed.
+This demo uses a fixed set of short and long gaps, with a margin between
+them. Its results cover that distribution.
+
+See [how the temporal detector works](docs/temporal-model.md) for a walkthrough
+of its fading memory, training, and output spikes.
