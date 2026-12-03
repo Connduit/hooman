@@ -8,6 +8,7 @@ adapts, and uses resources.
 ## Documentation
 
 - [Getting started](docs/getting-started.md)
+- [Devin language model and training tools](docs/devin-language-model.md)
 - [Temporal model walkthrough](docs/temporal-model.md)
 - [Contextual associative memory](docs/associative-memory.md)
 - [Grounded language experiment](docs/grounded-language.md)

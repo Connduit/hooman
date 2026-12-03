@@ -1,0 +1,36 @@
+{
+  "state": "completed",
+  "phase": "finished",
+  "epoch": 1,
+  "progress_percent": 100,
+  "started_utc": "2026-12-02T23:16:45.940105+00:00",
+  "mode": "incremental",
+  "epochs_total": 1,
+  "hidden_size": 16,
+  "train_file": "data\\train.txt",
+  "validation_file": "data\\validation.txt",
+  "test_file": "data\\test.txt",
+  "examples_completed": 152,
+  "examples_total": 152,
+  "updated_utc": "2026-12-02T23:16:46.885159+00:00",
+  "elapsed_seconds": 0.9448410000186414,
+  "validation_metrics": {
+    "token_accuracy": 0.1,
+    "top_k_accuracy": 0.24,
+    "cross_entropy": 3.313872466557078,
+    "perplexity": 27.491379053393487,
+    "oov_rate": 0.0,
+    "concept_accuracy": 0.0,
+    "concept_examples": 0.0
+  },
+  "best_validation_perplexity": 27.491379053393487,
+  "test_metrics": {
+    "token_accuracy": 0.13513513513513514,
+    "top_k_accuracy": 0.1891891891891892,
+    "cross_entropy": 3.4108223491255347,
+    "perplexity": 30.290143092914708,
+    "oov_rate": 0.0,
+    "concept_accuracy": 0.0,
+    "concept_examples": 0.0
+  }
+}
