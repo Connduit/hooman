@@ -103,3 +103,30 @@ three in 14 total attempts. Fixed-weight spiking competition passes all
 three in 16 attempts. This is a software circuit with a shared inhibitory
 gate and uniform default excitation. Feedback-driven plasticity is the
 next milestone.
+
+## Use a written brief to drive spiking selection
+
+Run `python3 -B train_prompted_programs.py` to compare first choices for
+larger-number and smaller-number requests. The demo gives the selector
+the same pool of complete scripts each time and checks its first
+proposal against visible and hidden input/output examples.
+
+[PromptedCompetition](../models/prompted_competition.py) learns
+connections from words in short labeled phrases to coding blocks.
+At inference, recognized words activate cue bursts for the matching
+blocks. Candidates that use those blocks receive the spikes and compete
+using the same leaky circuit. A request with no recognized cues abstains
+without calling the verifier.
+
+When learning is enabled, verifier feedback moves the weights of active
+word-to-block connections used by the selected candidate toward 1 on
+success or 0 on failure. This prototype treats active connections on
+that candidate as eligible for immediate feedback. A connection shared
+by multiple candidates can affect their later races. Set `learn=False`
+to hold weights fixed during evaluation.
+
+The demo uses taught words such as “greater” and “lesser” in previously
+unseen sentence phrasings. It does not learn grammar or infer unknown
+synonyms. Candidate scripts and block tags are supplied by the
+generator. The expense-tracker benchmark still needs a richer set of
+composable blocks and demonstrations.

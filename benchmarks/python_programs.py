@@ -48,8 +48,12 @@ TASKS = (
 )
 
 
-def programs() -> Iterator[Candidate[str]]:
+def programs(*, prompt_cues: bool = False) -> Iterator[Candidate[str]]:
     """Compose input bindings, output expressions, and a standalone print."""
+    output_intents = {
+        "a if a < b else b": "smaller-output",
+        "a if a >= b else b": "larger-output",
+    }
     for setup, cues, outputs in (
         ("", (), (repr("Hello"), repr("Hello, world!"))),
         (
@@ -65,4 +69,7 @@ def programs() -> Iterator[Candidate[str]]:
     ):
         for output in outputs:
             output_cue = "compare" if " if " in output else "direct-output"
-            yield Candidate(f"{setup}print({output})\n", (*cues, output_cue))
+            tags = (*cues, output_cue)
+            if prompt_cues and output in output_intents:
+                tags = (*tags, output_intents[output])
+            yield Candidate(f"{setup}print({output})\n", tags)

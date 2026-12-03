@@ -83,3 +83,9 @@ It accepts no external program submissions.
 
 See the [project comparison guide](project-comparison.md) for Hooman,
 local model endpoints, manual ChatGPT submissions, and result graphs.
+
+## Choose a program from a written request
+
+Run `python3 -B train_prompted_programs.py` to test whether wording
+changes the spiking selector's first script proposal. See the
+[prompt-driven selector walkthrough](feedback-search.md#use-a-written-brief-to-drive-spiking-selection).
