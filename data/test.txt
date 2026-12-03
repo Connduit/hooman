@@ -1,0 +1,5 @@
+the motor shows vibration .
+the pump shows vibration .
+stop the sensor .
+the operator checks the motor .
+maintenance returns safe operation .

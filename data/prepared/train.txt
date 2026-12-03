@@ -1,0 +1,14 @@
+stop the pump .
+stop the motor .
+the temperature is rising .
+the pump is hot .
+the sensor reports a fault .
+the pump requires maintenance .
+the motor returns to safe operation .
+inspect the motor .
+the motor is safe .
+the motor is hot .
+the operator records the inspection .
+the operator checks the sensor .
+the pump is safe .
+the bearing shows vibration .

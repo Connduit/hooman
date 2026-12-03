@@ -1,0 +1,5 @@
+the motor is rising .
+the pump is rising .
+inspect the sensor .
+the operator reports a fault .
+the bearing requires maintenance .
